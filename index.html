@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meta Tags Generator Pro</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #0f1117; --panel: #1a1d27; --border: #2a2d3a;
+      --text: #e2e4e9; --muted: #8b8fa8; --accent: #6c63ff;
+      --accent2: #00d4aa; --warn: #ffb347; --err: #ff5f5f;
+      --success: #4ade80;
+    }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding: 20px; }
+    .container { max-width: 1100px; margin: 0 auto; }
+
+    header { text-align: center; padding: 30px 0 20px; }
+    header h1 { font-size: 1.8em; font-weight: 800; background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    header p { color: var(--muted); margin-top: 6px; font-size: 0.9em; }
+
+    .badge-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+    .badge { background: var(--panel); border: 1px solid var(--border); border-radius: 20px; padding: 3px 10px; font-size: 0.72em; color: var(--accent2); }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+    .card h2 { font-size: 0.85em; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 14px; display: flex; align-items: center; gap: 6px; }
+
+    label { display: block; font-size: 0.78em; color: var(--muted); margin-bottom: 5px; }
+    input, textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); padding: 10px 12px; font-size: 0.88em; font-family: inherit; transition: border-color 0.2s; resize: vertical; }
+    input:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    input::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.6; }
+    .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    @media (max-width: 500px) { .input-row { grid-template-columns: 1fr; } }
+    .char-count { text-align: right; font-size: 0.7em; color: var(--muted); margin-top: 2px; }
+
+    .validation-box { background: var(--bg); border-radius: 8px; padding: 12px; margin-top: 14px; }
+    .validation-box h3 { font-size: 0.8em; margin-bottom: 8px; color: var(--muted); }
+    .v-item { display: flex; align-items: center; gap: 8px; font-size: 0.82em; padding: 4px 0; }
+    .v-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .v-ok { background: var(--success); }
+    .v-warn { background: var(--warn); }
+    .v-err { background: var(--err); }
+
+    .tabs { display: flex; gap: 4px; margin-bottom: 12px; flex-wrap: wrap; }
+    .tab { padding: 6px 14px; border-radius: 8px; font-size: 0.8em; cursor: pointer; border: 1px solid var(--border); background: var(--bg); color: var(--muted); transition: all 0.2s; }
+    .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tab:hover:not(.active) { border-color: var(--accent); color: var(--text); }
+
+    .code-block { position: relative; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .code-block pre { padding: 14px; font-size: 0.78em; line-height: 1.6; overflow-x: auto; max-height: 280px; white-space: pre-wrap; word-break: break-all; color: #c9d1d9; }
+    .code-block code { font-family: 'Fira Code', 'Consolas', monospace; }
+
+    .copy-btn { position: absolute; top: 8px; right: 8px; background: var(--accent); color: #fff; border: none; border-radius: 6px; padding: 5px 12px; font-size: 0.75em; cursor: pointer; opacity: 0; transition: opacity 0.2s; }
+    .code-block:hover .copy-btn { opacity: 1; }
+    .copy-btn:hover { filter: brightness(1.15); }
+    .copy-btn.copied { background: var(--success); }
+
+    .preview-section { margin-top: 16px; }
+    .preview-section h3 { font-size: 0.85em; margin-bottom: 10px; color: var(--muted); }
+    .preview-card { background: var(--bg); border-radius: 10px; padding: 14px; margin-bottom: 10px; }
+    .preview-label { font-size: 0.7em; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+    .preview-label .dot { width: 10px; height: 10px; border-radius: 3px; }
+    .p-google .dot { background: #4285f4; }
+    .p-facebook .dot { background: #1877f2; }
+    .p-twitter .dot { background: #000; border: 2px solid #fff; }
+    .p-linkedin .dot { background: #0a66c2; }
+    .p-schema .dot { background: var(--accent); }
+
+    .preview-item { display: flex; gap: 12px; margin-bottom: 8px; }
+    .prev-img { width: 60px; height: 60px; border-radius: 6px; object-fit: cover; background: var(--panel); flex-shrink: 0; }
+    .prev-info { flex: 1; min-width: 0; }
+    .prev-title { font-size: 0.88em; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .prev-desc { font-size: 0.75em; color: var(--muted); margin-top: 3px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .prev-url { font-size: 0.7em; color: var(--accent2); margin-top: 3px; }
+    .schema-preview { font-size: 0.78em; color: var(--accent2); word-break: break-all; line-height: 1.6; }
+
+    .export-row { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+    .btn { padding: 8px 16px; border-radius: 8px; font-size: 0.82em; cursor: pointer; border: 1px solid var(--border); font-family: inherit; transition: all 0.2s; }
+    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-primary:hover { filter: brightness(1.15); }
+    .btn-secondary { background: var(--panel); color: var(--text); }
+    .btn-secondary:hover { border-color: var(--accent); }
+
+    .toast { position: fixed; bottom: 24px; right: 24px; background: var(--success); color: #000; padding: 10px 18px; border-radius: 8px; font-size: 0.85em; font-weight: 600; opacity: 0; transform: translateY(12px); transition: all 0.3s; pointer-events: none; z-index: 999; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    footer { text-align: center; margin-top: 30px; padding: 16px; color: var(--muted); font-size: 0.78em; }
+    footer a { color: var(--accent2); text-decoration: none; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>&#x1F310; Meta Tags Generator Pro</h1>
+    <p>SEO + Open Graph + Twitter Card + LinkedIn + Schema.org — tot ce ai nevoie pentru shared preview perfect</p>
+    <div class="badge-row">
+      <span class="badge">SEO Optimized</span>
+      <span class="badge">Real-time Preview</span>
+      <span class="badge">Multi-Platform</span>
+      <span class="badge">JSON-LD Support</span>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- INPUT -->
+    <div class="card">
+      <h2>&#x1F4D8; Input Fields</h2>
+
+      <div class="input-row">
+        <div>
+          <label>Page Title *</label>
+          <input type="text" id="f-title" maxlength="70" placeholder="e.g. 10 Proven Strategies to Double Your Website Traffic in 2024">
+          <div class="char-count"><span id="c-title">0</span>/60</div>
+        </div>
+        <div>
+          <label>Author</label>
+          <input type="text" id="f-author" placeholder="e.g. Sarah Mitchell">
+        </div>
+      </div>
+
+      <div style="margin-bottom:10px">
+        <label>Page Description *</label>
+        <textarea id="f-desc" rows="3" maxlength="160" placeholder="e.g. Discover proven SEO tactics that helped 5,000+ marketers increase organic traffic. Includes case studies and actionable steps."></textarea>
+        <div class="char-count"><span id="c-desc">0</span>/155</div>
+      </div>
+
+      <div class="input-row">
+        <div>
+          <label>Page URL *</label>
+          <input type="url" id="f-url" placeholder="https://example.com/seo-guide-2024">
+        </div>
+        <div>
+          <label>Site Name</label>
+          <input type="text" id="f-site" placeholder="e.g. GrowthHackers Blog">
+        </div>
+      </div>
+
+      <div style="margin-bottom:10px">
+        <label>Featured Image URL *</label>
+        <input type="url" id="f-image" placeholder="https://example.com/social-share.jpg">
+        <div style="margin-top:6px;display:flex;align-items:center;gap:8px;">
+          <img id="img-preview" style="width:48px;height:48px;border-radius:6px;object-fit:cover;display:none;border:1px solid var(--border);" alt="preview">
+          <span id="img-status" style="font-size:0.75em;color:var(--muted);"></span>
+        </div>
+      </div>
+
+      <label>Twitter/X Handle (optional)</label>
+      <input type="text" id="f-twitter" placeholder="@example">
+
+      <div class="validation-box">
+        <h3>&#x1F6A8; Validation</h3>
+        <div id="validation-list"></div>
+      </div>
+    </div>
+
+    <!-- OUTPUT -->
+    <div class="card">
+      <h2>&#x1F4CB; Generated Tags</h2>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="seo">SEO</button>
+        <button class="tab" data-tab="og">Open Graph</button>
+        <button class="tab" data-tab="twitter">Twitter</button>
+        <button class="tab" data-tab="linkedin">LinkedIn</button>
+        <button class="tab" data-tab="schema">JSON-LD</button>
+      </div>
+
+      <div id="tab-content">
+        <div class="code-block">
+          <button class="copy-btn" data-target="out-seo">Copy</button>
+          <pre><code id="out-seo"></code></pre>
+        </div>
+      </div>
+
+      <div class="export-row">
+        <button class="btn btn-primary" id="btn-export-html">&#x1F4E4; Export HTML</button>
+        <button class="btn btn-secondary" id="btn-export-json">&#x1F4C4; Export JSON-LD</button>
+        <button class="btn btn-secondary" id="btn-copy-all">&#x1F4CB; Copy All Tags</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VISUAL PREVIEW -->
+  <div class="card preview-section">
+    <h2>&#x1F5FC; Visual Preview</h2>
+    <div class="preview-section" style="margin-top:0">
+      <div class="preview-card p-google">
+        <div class="preview-label"><div class="dot"></div> Google Search</div>
+        <div class="preview-item">
+          <img class="prev-img" id="prev-img-google" src="https://picsum.photos/seed/seo/120/120" alt="">
+          <div class="prev-info">
+            <div class="prev-url" id="prev-url-google">example.com</div>
+            <div class="prev-title" id="prev-title-google">Your Page Title Here</div>
+            <div class="prev-desc" id="prev-desc-google">Your page description will appear here in Google search results...</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="preview-card p-facebook">
+        <div class="preview-label"><div class="dot"></div> Facebook</div>
+        <div class="preview-item">
+          <img class="prev-img" id="prev-img-fb" src="https://picsum.photos/seed/fb/120/120" alt="" style="width:130px;border-radius:8px;">
+          <div class="prev-info">
+            <div class="prev-title" id="prev-title-fb">Your Page Title</div>
+            <div class="prev-desc" id="prev-desc-fb">Your page description appears here on Facebook shared links...</div>
+            <div class="prev-url" id="prev-url-fb">https://example.com</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="preview-card p-twitter">
+        <div class="preview-label"><div class="dot"></div> Twitter / X</div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <img id="prev-img-tw" src="https://picsum.photos/seed/tw/200/200" alt="" style="width:100px;height:100px;border-radius:8px;object-fit:cover;border:1px solid var(--border);">
+          <div class="prev-info" style="flex:1;min-width:180px;">
+            <div class="prev-title" id="prev-title-tw" style="font-size:1em;">Your Page Title</div>
+            <div class="prev-desc" id="prev-desc-tw" style="margin-top:4px;">Your page description appears here on Twitter cards...</div>
+            <div class="prev-url" id="prev-url-tw" style="margin-top:6px;">&#x1F310; example.com</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="preview-card p-linkedin">
+        <div class="preview-label"><div class="dot"></div> LinkedIn</div>
+        <div class="preview-item">
+          <img class="prev-img" id="prev-img-li" src="https://picsum.photos/seed/li/120/120" alt="" style="width:130px;border-radius:8px;">
+          <div class="prev-info">
+            <div class="prev-title" id="prev-title-li">Your Page Title</div>
+            <div class="prev-desc" id="prev-desc-li">Your page description appears here on LinkedIn shared links...</div>
+            <div class="prev-url" id="prev-url-li">https://example.com</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Built with &#x2764; &middot; Meta Tags Generator Pro &middot; Plain HTML/CSS/JS &middot; Deploy in seconds with GitHub Pages
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  var fields = {
+    title: document.getElementById('f-title'),
+    desc: document.getElementById('f-desc'),
+    url: document.getElementById('f-url'),
+    image: document.getElementById('f-image'),
+    author: document.getElementById('f-author'),
+    site: document.getElementById('f-site'),
+    twitter: document.getElementById('f-twitter')
+  };
+
+  var counts = {
+    title: document.getElementById('c-title'),
+    desc: document.getElementById('c-desc')
+  };
+
+  var imgPreview = document.getElementById('img-preview');
+  var imgStatus = document.getElementById('img-status');
+
+  function getVal(id) { return fields[id].value.trim(); }
+  function getDomain(url) {
+    try { return new URL(url).hostname; } catch { return url || 'example.com'; }
+  }
+
+  function esc(s) {
+    return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function updateImagePreview() {
+    var url = getVal('image');
+    if (url) {
+      imgPreview.src = url;
+      imgPreview.style.display = 'block';
+      imgPreview.onload = function() { imgStatus.textContent = 'Image loaded OK'; imgStatus.style.color = 'var(--success)'; };
+      imgPreview.onerror = function() { imgStatus.textContent = 'Image not reachable'; imgStatus.style.color = 'var(--err)'; };
+    } else {
+      imgPreview.style.display = 'none';
+      imgStatus.textContent = '';
+    }
+  }
+
+  function updatePreviewImages(src) {
+    ['prev-img-google','prev-img-fb','prev-img-tw','prev-img-li'].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.src = src || 'https://picsum.photos/seed/default/120/120';
+    });
+  }
+
+  function validate() {
+    var items = [];
+    var title = getVal('title');
+    var desc = getVal('desc');
+    var url = getVal('url');
+    var image = getVal('image');
+
+    items.push({ ok: title.length >= 30, warn: title.length > 0 && title.length < 30, text: 'Title (30-60 chars ideal, max 60)' });
+    items.push({ ok: desc.length >= 120, warn: desc.length > 0 && desc.length < 120, text: 'Description (120-155 chars ideal)' });
+    items.push({ ok: url.length > 0, text: 'Page URL' });
+    items.push({ ok: image.length > 0, text: 'Featured Image URL' });
+    if (title.length > 60) items.push({ ok: false, err: true, text: 'Title OVER 60 chars — will be truncated!' });
+    if (desc.length > 155) items.push({ ok: false, err: true, text: 'Description OVER 155 chars — will be truncated!' });
+
+    var html = items.map(function(i) {
+      var cls = i.err ? 'v-err' : i.ok ? 'v-ok' : 'v-warn';
+      var label = i.err ? 'ERROR' : i.ok ? 'OK' : 'WARN';
+      return '<div class="v-item"><div class="v-dot ' + cls + '"></div><span>' + label + ' — ' + esc(i.text) + '</span></div>';
+    }).join('');
+    document.getElementById('validation-list').innerHTML = html;
+  }
+
+  function generateSEO() {
+    var title = getVal('title');
+    var desc = getVal('desc');
+    var url = getVal('url');
+    var author = getVal('author');
+    var site = getVal('site');
+    var twitter = getVal('twitter');
+
+    return [
+      '<title>' + esc(title) + '</title>',
+      '<meta name="description" content="' + esc(desc) + '">',
+      '<link rel="canonical" href="' + esc(url) + '">',
+      author ? '<meta name="author" content="' + esc(author) + '">' : '<!-- <meta name="author" content="..."> -->',
+      '<meta name="robots" content="index, follow">',
+      twitter ? '<meta name="twitter:creator" content="' + esc(twitter) + '">' : ''
+    ].filter(Boolean).join('\n');
+  }
+
+  function generateOG() {
+    var title = getVal('title');
+    var desc = getVal('desc');
+    var url = getVal('url');
+    var image = getVal('image');
+    var site = getVal('site');
+
+    return [
+      '<meta property="og:type" content="article">',
+      '<meta property="og:title" content="' + esc(title) + '">',
+      '<meta property="og:description" content="' + esc(desc) + '">',
+      '<meta property="og:url" content="' + esc(url) + '">',
+      '<meta property="og:image" content="' + esc(image) + '">',
+      '<meta property="og:image:width" content="1200">',
+      '<meta property="og:image:height" content="630">',
+      '<meta property="og:image:alt" content="' + esc(title) + '">',
+      site ? '<meta property="og:site_name" content="' + esc(site) + '">' : ''
+    ].filter(Boolean).join('\n');
+  }
+
+  function generateTwitter() {
+    var title = getVal('title');
+    var desc = getVal('desc');
+    var image = getVal('image');
+    var twitter = getVal('twitter');
+
+    return [
+      '<meta name="twitter:card" content="summary_large_image">',
+      '<meta name="twitter:title" content="' + esc(title) + '">',
+      '<meta name="twitter:description" content="' + esc(desc) + '">',
+      '<meta name="twitter:image" content="' + esc(image) + '">',
+      twitter ? '<meta name="twitter:creator" content="' + esc(twitter) + '">' : ''
+    ].filter(Boolean).join('\n');
+  }
+
+  function generateLinkedIn() {
+    var title = getVal('title');
+    var desc = getVal('desc');
+    var url = getVal('url');
+    var image = getVal('image');
+
+    return [
+      '<meta property="og:type" content="article">',
+      '<meta property="og:title" content="' + esc(title) + '">',
+      '<meta property="og:description" content="' + esc(desc) + '">',
+      '<meta property="og:url" content="' + esc(url) + '">',
+      '<meta property="og:image" content="' + esc(image) + '">',
+      '<meta property="og:image:width" content="1200">',
+      '<meta property="og:image:height" content="627">'
+    ].join('\n');
+  }
+
+  function generateSchema() {
+    var title = getVal('title');
+    var desc = getVal('desc');
+    var url = getVal('url');
+    var image = getVal('image');
+    var author = getVal('author');
+
+    var schema = {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": title,
+      "description": desc,
+      "url": url,
+      "image": image,
+      "author": author ? { "@type": "Person", "name": author } : undefined,
+      "publisher": {
+        "@type": "Organization",
+        "name": getVal('site') || "Your Site Name"
+      },
+      "datePublished": new Date().toISOString().split('T')[0],
+      "dateModified": new Date().toISOString().split('T')[0]
+    };
+    return JSON.stringify(schema, null, 2);
+  }
+
+  function updatePreview() {
+    var title = getVal('title') || 'Your Page Title Here';
+    var desc = getVal('desc') || 'Your page description will appear here in search results. Make it compelling and under 155 characters.';
+    var url = getVal('url') || 'https://example.com';
+    var image = getVal('image');
+
+    if (image) updatePreviewImages(image);
+
+    document.getElementById('prev-title-google').textContent = title;
+    document.getElementById('prev-desc-google').textContent = desc;
+    document.getElementById('prev-url-google').textContent = getDomain(url);
+
+    document.getElementById('prev-title-fb').textContent = title;
+    document.getElementById('prev-desc-fb').textContent = desc;
+    document.getElementById('prev-url-fb').textContent = url;
+
+    document.getElementById('prev-title-tw').textContent = title;
+    document.getElementById('prev-desc-tw').textContent = desc;
+    document.getElementById('prev-url-tw').textContent = '&#x1F310; ' + getDomain(url);
+
+    document.getElementById('prev-title-li').textContent = title;
+    document.getElementById('prev-desc-li').textContent = desc;
+    document.getElementById('prev-url-li').textContent = url;
+  }
+
+  var generators = { seo: generateSEO, og: generateOG, twitter: generateTwitter, linkedin: generateLinkedIn, schema: generateSchema };
+  var currentTab = 'seo';
+
+  function showTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab').forEach(function(t) { t.classList.toggle('active', t.dataset.tab === tab); });
+    document.getElementById('out-seo').textContent = generators[tab]();
+  }
+
+  function toast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(function() { t.classList.remove('show'); }, 2200);
+  }
+
+  function copyText(text) {
+    navigator.clipboard.writeText(text).then(function() { toast('Copied to clipboard!'); }).catch(function() {});
+  }
+
+  function exportHTML() {
+    var full = '<!-- SEO Meta Tags -->\n' + generateSEO() + '\n\n<!-- Open Graph -->\n' + generateOG() + '\n\n<!-- Twitter Card -->\n' + generateTwitter() + '\n\n<!-- LinkedIn -->\n' + generateLinkedIn() + '\n\n\n<!-- JSON-LD Schema -->\n<script type="application/ld+json">\n' + generateSchema() + '\n<\/script>';
+    downloadFile(full, 'meta-tags.html', 'text/html');
+    toast('HTML exported!');
+  }
+
+  function exportJSON() {
+    downloadFile(generateSchema(), 'schema.jsonld', 'application/ld+json');
+    toast('JSON-LD exported!');
+  }
+
+  function downloadFile(content, filename, type) {
+    var blob = new Blob([content], { type: type });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+  }
+
+  function copyAll() {
+    copyText(generateSEO() + '\n\n' + generateOG() + '\n\n' + generateTwitter());
+  }
+
+  // Events
+  document.querySelectorAll('.tab').forEach(function(btn) {
+    btn.addEventListener('click', function() { showTab(btn.dataset.tab); });
+  });
+
+  document.querySelectorAll('.copy-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var target = document.getElementById(btn.dataset.target);
+      copyText(target.textContent);
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(function() { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 1500);
+    });
+  });
+
+  document.getElementById('btn-export-html').addEventListener('click', exportHTML);
+  document.getElementById('btn-export-json').addEventListener('click', exportJSON);
+  document.getElementById('btn-copy-all').addEventListener('click', copyAll);
+
+  fields.title.addEventListener('input', function() {
+    counts.title.textContent = this.value.length;
+    updatePreview();
+    validate();
+    showTab(currentTab);
+  });
+
+  fields.desc.addEventListener('input', function() {
+    counts.desc.textContent = this.value.length;
+    updatePreview();
+    validate();
+    showTab(currentTab);
+  });
+
+  ['url','image','author','site','twitter'].forEach(function(id) {
+    fields[id].addEventListener('input', function() {
+      updatePreview();
+      validate();
+      if (id === 'image') updateImagePreview();
+      showTab(currentTab);
+    });
+  });
+
+  // Init demo data
+  fields.title.value = '10 Proven SEO Strategies That Doubled Organic Traffic in 6 Months';
+  fields.desc.value = 'Discover battle-tested SEO tactics used by 5,000+ marketers to boost rankings. Includes real case studies, step-by-step guides, and actionable insights you can implement today.';
+  fields.url.value = 'https://growthhackers.blog/seo-strategies-2024';
+  fields.image.value = 'https://images.unsplash.com/photo-1432888498266-38ffec3eaf0a?w=1200&h=630&fit=crop';
+  fields.author.value = 'Sarah Mitchell';
+  fields.site.value = 'GrowthHackers Blog';
+  fields.twitter.value = '@sarahm_seo';
+
+  counts.title.textContent = fields.title.value.length;
+  counts.desc.textContent = fields.desc.value.length;
+  updateImagePreview();
+  updatePreview();
+  validate();
+  showTab('seo');
+})();
+</script>
+</body>
+</html>
